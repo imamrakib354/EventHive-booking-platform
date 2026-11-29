@@ -3,10 +3,14 @@ import { eventController } from "./event.controller";
 
 const router = Router();
 
-// POST /api/v1/events
 router.post("/", eventController.createEvent);
 
-// GET /api/v1/events
 router.get("/", eventController.getAllEvents);
+
+router.get("/:id", eventController.getSingleEvent);
+
+router.patch("/:id", eventController.updateEvent);
+
+router.delete("/:id", eventController.deleteEvent);
 
 export const eventRoute = router;
