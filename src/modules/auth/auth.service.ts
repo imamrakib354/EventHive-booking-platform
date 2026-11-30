@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt";
 import { pool } from "../../db/db";
 import jwt from "jsonwebtoken";
+import config from "../../config";
 
 const loginUserIntoDB = async (payload: {
   email: string;
@@ -15,7 +16,7 @@ const loginUserIntoDB = async (payload: {
         `,
     [email],
   );
- 
+
   if (user.rowCount === 0) {
     throw new Error("Invalid credentials!!");
   }
@@ -36,7 +37,11 @@ const loginUserIntoDB = async (payload: {
     email: user.rows[0].email,
   };
 
-  const accessToken = jwt.sign(jwtPayload, "sadfsadfasdfadf", {
+  if (!config.jwt_secret) {
+    throw new Error("JWT_SECRET is not configured");
+  }
+
+  const accessToken = jwt.sign(jwtPayload, config.jwt_secret, {
     expiresIn: "1d",
   });
 

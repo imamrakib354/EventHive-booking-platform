@@ -5,6 +5,7 @@ import express, {
 } from "express";
 import { authRoute } from "./modules/auth/auth.route";
 import { eventRoute } from "./modules/events/event.route";
+import { bookingRoute } from "./modules/bookings/booking.route";
 
 const app: Application = express();
 
@@ -14,6 +15,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use("/api/v1/auth", authRoute);
 app.use("/api/v1/events", eventRoute)
+app.use("/api/v1/bookings", bookingRoute);
 
 app.get("/", (req: Request, res: Response) => {
   res.status(200).json({
