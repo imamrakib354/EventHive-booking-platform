@@ -10,8 +10,8 @@ router.get("/", eventController.getAllEvents);
 
 router.get("/:id", eventController.getSingleEvent);
 
-router.patch("/:id", auth("organizer"), eventController.updateEvent);
+router.patch("/:id", auth(), eventController.updateEvent);
 
-router.delete("/:id", auth("organizer"), eventController.deleteEvent);
+router.delete("/:id", auth(), eventController.deleteEvent);
 
 export const eventRoute = router;

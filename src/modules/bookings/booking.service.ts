@@ -1,5 +1,6 @@
 import { pool } from "../../db/db";
 import type { IBooking } from "./booking.interface";
+import { AppError } from "../../middleware/globalErrorHandler";
 
 // Book Event Tickets
 const bookTicketsIntoDB = async (payload: IBooking, attendee_id: number) => {
@@ -16,21 +17,21 @@ const bookTicketsIntoDB = async (payload: IBooking, attendee_id: number) => {
     const event = eventResult.rows[0];
 
     if (!event) {
-      throw new Error("Event not found");
+      throw new AppError(404, "Event not found");
     }
     if (event.organizer_id === attendee_id) {
-      throw new Error("Organizers cannot book their own events");
+      throw new AppError(403, "Organizers cannot book their own events");
     }
     if (new Date(event.date).getTime() <= Date.now()) {
-      throw new Error("Event has already started");
+      throw new AppError(400, "Event has already started");
     }
     if (event.available_seats < tickets_booked) {
-      throw new Error("Insufficient available seats for this event");
+      throw new AppError(400, "Insufficient available seats for this event");
     }
 
     const booking = await client.query(
       `INSERT INTO bookings (event_id, attendee_id, tickets_booked, total_price)
-       VALUES ($1, $2, $3, $4::numeric * $3)
+       VALUES ($1, $2, $3::integer, $4::numeric * $3::integer)
        RETURNING *`,
       [event_id, attendee_id, tickets_booked, event.price],
     );
@@ -70,7 +71,10 @@ const getUserBookingsFromDB = async (attendee_id: number) => {
     [attendee_id],
   );
 
-  return result.rows;
+  return result.rows.map((booking) => ({
+    ...booking,
+    event: { ...booking.event, date: new Date(booking.event.date).toISOString() },
+  }));
 };
 
 // Cancel Booking
@@ -85,7 +89,7 @@ const cancelBookingInDB = async (id: number, attendee_id: number) => {
       [id],
     );
     if (bookingLookup.rows.length === 0) {
-      throw new Error("Booking not found");
+      throw new AppError(404, "Booking not found");
     }
 
     const eventResult = await client.query(
@@ -100,16 +104,16 @@ const cancelBookingInDB = async (id: number, attendee_id: number) => {
     const event = eventResult.rows[0];
 
     if (!booking || !event) {
-      throw new Error("Booking not found");
+      throw new AppError(404, "Booking not found");
     }
     if (booking.attendee_id !== attendee_id) {
-      throw new Error("Booking belongs to another user");
+      throw new AppError(403, "Booking belongs to another user");
     }
     if (booking.status === "cancelled") {
-      throw new Error("Booking is already cancelled");
+      throw new AppError(409, "Booking is already cancelled");
     }
     if (new Date(event.date).getTime() <= Date.now()) {
-      throw new Error("Event has already started");
+      throw new AppError(400, "Event has already started");
     }
 
     const result = await client.query(

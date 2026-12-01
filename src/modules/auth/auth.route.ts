@@ -8,4 +8,6 @@ router.post("/login",authController.loginUser)
 
 router.post("/signup", authController.signupUser);
 
+router.post("/refresh-token", authController.generateToken)
+
 export const authRoute = router;

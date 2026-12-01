@@ -2,11 +2,18 @@ import app from "./app";
 import config from "./config";
 import { initDB } from "./db/db";
 
-const main = () => {
-    initDB();
-    app.listen(config.port, () => {
-        console.log(`The Express server is running on the port ${config.port}`);
-    });
+const main = async () => {
+  await initDB();
+  app.listen(config.port || 3000, () => {
+    console.log(`The Express server is running on port ${config.port || 3000}`);
+  });
 };
 
-main();
+if (!process.env.VERCEL) {
+  main().catch((error) => {
+    console.error("Failed to start server", error);
+    process.exitCode = 1;
+  });
+}
+
+export default app;

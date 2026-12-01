@@ -3,13 +3,15 @@ import jwt, { type JwtPayload } from "jsonwebtoken";
 import config from "../config";
 import { pool } from "../db/db";
 import type { Role } from "../types";
+import sendResponse from "../utils/sendResponse";
 
 const auth = (role?: Role) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     const authorization = req.headers.authorization;
 
     if (!authorization) {
-      return res.status(401).json({
+      return sendResponse(res, {
+        statusCode: 401,
         success: false,
         message: "Unauthorized access",
       });
@@ -25,9 +27,15 @@ const auth = (role?: Role) => {
 
     let decoded: JwtPayload;
     try {
-      decoded = jwt.verify(token as string, config.jwt_secret) as JwtPayload;
+      const verified = jwt.verify(token, config.jwt_secret);
+      if (typeof verified === "string" || !Number.isSafeInteger(verified.id) || verified.id <= 0 ||
+          (verified.role !== "attendee" && verified.role !== "organizer")) {
+        throw new Error("Invalid token payload");
+      }
+      decoded = verified;
     } catch {
-      return res.status(401).json({
+      return sendResponse(res, {
+        statusCode: 401,
         success: false,
         message: "Unauthorized access",
       });
@@ -41,14 +49,16 @@ const auth = (role?: Role) => {
       const user = result.rows[0];
 
       if (!user) {
-        return res.status(404).json({
+        return sendResponse(res, {
+          statusCode: 404,
           success: false,
           message: "User not found",
         });
       }
 
       if (role && user.role !== role) {
-        return res.status(403).json({
+        return sendResponse(res, {
+          statusCode: 403,
           success: false,
           message: "Forbidden",
         });

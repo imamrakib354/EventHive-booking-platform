@@ -1,9 +1,2 @@
-import type { JwtPayload } from "jsonwebtoken";
-
-declare global {
-  namespace Express {
-    interface Request {
-      user?: JwtPayload;
-    }
-  }
-}
+// Express.Request is extended in src/types/express.d.ts.
+export {};

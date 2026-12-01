@@ -4,13 +4,13 @@ import auth from "../../middleware/auth";
 
 const router = Router();
 
-router.post("/", auth("attendee"), bookingController.bookTickets);
+router.post("/", auth(), bookingController.bookTickets);
 
-router.get("/", auth("attendee"), bookingController.getUserBookings);
+router.get("/", auth(), bookingController.getUserBookings);
 
 router.patch(
   "/:id/cancel",
-  auth("attendee"),
+  auth(),
   bookingController.cancelBooking,
 );
 
