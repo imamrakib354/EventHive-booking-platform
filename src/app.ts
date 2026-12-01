@@ -6,8 +6,11 @@ import express, {
 import { authRoute } from "./modules/auth/auth.route";
 import { eventRoute } from "./modules/events/event.route";
 import { bookingRoute } from "./modules/bookings/booking.route";
+import globalErrorHandler from "./middleware/globalErrorHandler";
+import cors from "cors";
 
 const app: Application = express();
+app.use(cors());
 
 app.use(express.json());
 app.use(express.text());
@@ -24,5 +27,7 @@ app.get("/", (req: Request, res: Response) => {
     author: "PH",
   });
 });
+
+app.use(globalErrorHandler);
 
 export default app;
