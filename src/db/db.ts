@@ -6,7 +6,6 @@ export const pool = new Pool({
 });
 
 export const initDB = async () => {
-  // Users Table
   await pool.query(`
     CREATE TABLE IF NOT EXISTS users (
       id SERIAL PRIMARY KEY,
@@ -24,7 +23,6 @@ export const initDB = async () => {
 
   console.log("Users table initialized");
 
-  // Events Table
   await pool.query(`
     CREATE TABLE IF NOT EXISTS events (
       id SERIAL PRIMARY KEY,
@@ -56,7 +54,6 @@ export const initDB = async () => {
 
   console.log("Events table initialized");
 
-  // Bookings Table
   await pool.query(`
     CREATE TABLE IF NOT EXISTS bookings (
       id SERIAL PRIMARY KEY,

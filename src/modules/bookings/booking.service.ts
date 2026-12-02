@@ -2,7 +2,6 @@ import { pool } from "../../db/db";
 import type { IBooking } from "./booking.interface";
 import { AppError } from "../../middleware/globalErrorHandler";
 
-// Book Event Tickets
 const bookTicketsIntoDB = async (payload: IBooking, attendee_id: number) => {
   const { event_id, tickets_booked } = payload;
   const client = await pool.connect();
@@ -53,7 +52,6 @@ const bookTicketsIntoDB = async (payload: IBooking, attendee_id: number) => {
   }
 };
 
-// Get User Bookings
 const getUserBookingsFromDB = async (attendee_id: number) => {
   const result = await pool.query(
     `SELECT b.id,
@@ -77,7 +75,6 @@ const getUserBookingsFromDB = async (attendee_id: number) => {
   }));
 };
 
-// Cancel Booking
 const cancelBookingInDB = async (id: number, attendee_id: number) => {
   const client = await pool.connect();
 

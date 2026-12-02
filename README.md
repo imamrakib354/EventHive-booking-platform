@@ -4,7 +4,8 @@ EventHive is a backend API for community events and ticket booking. Organizers c
 
 - **Live API:** https://event-hive-mocha.vercel.app/
 - **GitHub repository:** https://github.com/imamrakib354/EventHive-booking-platform
-- **Interview video:** Add the public video link here.
+- **Interview video 1:** [Watch on Google Drive](https://drive.google.com/file/d/10zwjGG4E2zdJwGKOLb-H-5GGW-hdrq9w/view?usp=sharing)
+- **Interview video 2:** [Watch on Google Drive](https://drive.google.com/file/d/1F3LMYrEBwoUTJVfEPupIEUmHU-R9ekrK/view?usp=sharing)
 
 ## Features
 
@@ -39,8 +40,7 @@ The project uses a feature-based layered structure: **route → controller → s
     │   └── db.ts
     ├── middleware/
     │   ├── auth.ts
-    │   ├── globalErrorHandler.ts
-    │   └── index.d.ts
+    │   └── globalErrorHandler.ts
     ├── modules/
     │   ├── auth/
     │   │   ├── auth.controller.ts
@@ -125,8 +125,9 @@ DATABASE_URL=postgresql://username:password@localhost:5432/eventhive
 JWT_SECRET=replace-with-a-long-random-secret
 JWT_EXPIRES_IN=7d
 JWT_REFRESH_SECRET=replace-with-a-different-long-random-secret
-FRONTEND_URL=
 ```
+
+You can also set `FRONTEND_URL` when using a frontend on a different origin.
 
 | Variable | Description |
 | --- | --- |
@@ -134,7 +135,7 @@ FRONTEND_URL=
 | `DATABASE_URL` | PostgreSQL connection URL. |
 | `JWT_SECRET` | Secret used to sign access tokens. |
 | `JWT_EXPIRES_IN` | Access-token lifetime, for example `7d`. |
-| `JWT_REFRESH_SECRET` | Optional separate secret for refresh tokens. |
+| `JWT_REFRESH_SECRET` | Optional separate secret for refresh tokens. If omitted, a refresh secret is derived from `JWT_SECRET`. |
 | `FRONTEND_URL` | Optional frontend origin for cross-origin cookie requests. |
 
 Never commit your real `.env` file or share your database password and JWT secrets. For Vercel, add the environment variables in the project's settings.
@@ -277,13 +278,13 @@ Login also sets an HTTP-only refresh-token cookie. Errors: `400` invalid input; 
 }
 ```
 
-The organizer is taken from the access token. Errors: `400` invalid input; `401` missing or invalid token; `403` caller is not an organizer.
+The organizer is taken from the access token. Use a valid ISO date, such as the one in the example. Errors: `400` invalid input; `401` missing or invalid token; `403` caller is not an organizer.
 
 ### 4. List or search events
 
 `GET /events` — Public
 
-Optional search: `GET /events?search=TypeScript`. Search is case-insensitive and matches the title or description. Events are ordered newest first.
+Optional search: `GET /events?search=TypeScript`. Search is a case-insensitive partial match on the title or description. Characters such as `%` and `_` are treated as literal text. Events are ordered newest first.
 
 **200 response:**
 
@@ -359,7 +360,30 @@ Provide at least one of `title`, `description`, `category`, `date`, `location`, 
 }
 ```
 
-**200 response:** `message` is `"Event updated successfully"` and `data` contains the updated event object, including `available_seats`.
+**200 response:**
+
+```json
+{
+  "success": true,
+  "message": "Event updated successfully",
+  "data": {
+    "id": 1,
+    "title": "TypeScript Masterclass",
+    "description": "A workshop on TypeScript patterns.",
+    "category": "tech",
+    "date": "2099-12-10T10:00:00.000Z",
+    "location": "Dhaka Tech Hub",
+    "total_seats": 60,
+    "available_seats": 60,
+    "price": "1500.00",
+    "organizer_id": 1,
+    "created_at": "2026-11-15T10:30:00.000Z",
+    "updated_at": "2026-11-15T11:00:00.000Z"
+  }
+}
+```
+
+This example assumes no tickets have been sold.
 
 When `total_seats` changes, available seats are recalculated using confirmed tickets already sold. The new total cannot be lower than the number sold. Price changes affect future bookings only.
 

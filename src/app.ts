@@ -16,8 +16,6 @@ app.use(cors(process.env.FRONTEND_URL
   ? { origin: process.env.FRONTEND_URL, credentials: true }
   : undefined));
 app.use(cookieParser());
-
-// Vercel does not run the local server startup function.
 if (process.env.VERCEL) {
   let initialization: Promise<void> | undefined;
   app.use(async (_req, _res, next) => {
